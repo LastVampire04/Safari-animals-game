@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Safari Premium</title>
+    <!-- Rounded, cute fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Varela+Round&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            /* Fun, colorful background */
+            background: linear-gradient(to top, #fff1eb 0%, #ace0f9 100%);
+            font-family: 'Varela Round', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        h1 {
+            font-family: 'Fredoka One', cursive;
+            font-size: 2.5rem;
+            color: #4a90e2;
+            margin: 20px 0;
+            text-shadow: 2px 2px 0px white;
+            text-align: center;
+        }
+
+        /* The Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr); /* 4 columns for laptop */
+            gap: 20px;
+            width: 90%;
+            max-width: 900px;
+            padding-bottom: 40px;
+        }
+
+        /* Card Design */
+        .card {
+            background: white;
+            border-radius: 25px;
+            aspect-ratio: 1 / 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 8px solid rgba(0,0,0,0.05);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+        }
+
+        .emoji {
+            font-size: 4rem;
+            margin-bottom: 5px;
+            z-index: 2;
+        }
+
+        .name {
+            font-size: 1.2rem;
+            color: #666;
+            font-weight: bold;
+            z-index: 2;
+        }
+
+        /* Music Notes Animation (Hidden by default) */
+        .notes {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 1.5rem;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        /* THE CUTE "JELLY" ANIMATION */
+        .card.active {
+            animation: jelly 0.6s both;
+            border-color: #FF9A9E;
+            background-color: #fff9fa;
+        }
+
+        .card.active .notes {
+            opacity: 1;
+            animation: floatUp 1s infinite;
+        }
+
+        @keyframes jelly {
+            0% { transform: scale(1, 1); }
+            30% { transform: scale(1.15, 0.85); }
+            40% { transform: scale(0.85, 1.15); }
+            50% { transform: scale(1.05, 0.95); }
+            65% { transform: scale(0.98, 1.02); }
+            75% { transform: scale(1.02, 0.98); }
+            100% { transform: scale(1, 1); }
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-20px) rotate(20deg); opacity: 0; }
+        }
+
+        /* Start Overlay */
+        #overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .btn-start {
+            background: #FF9A9E;
+            border: none;
+            padding: 20px 50px;
+            font-size: 2rem;
+            border-radius: 50px;
+            color: white;
+            font-family: 'Fredoka One', cursive;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(255, 154, 158, 0.5);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        /* Mobile Response */
+        @media (max-width: 768px) {
+            .grid { grid-template-columns: repeat(2, 1fr); }
+            h1 { font-size: 2rem; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="overlay">
+        <h1 style="font-size: 3rem; margin-bottom: 20px;">Animal Sounds 🦁</h1>
+        <button class="btn-start" onclick="initGame()">Tap to Play!</button>
+    </div>
+
+    <h1>Touch the Animals!</h1>
+
+    <div class="grid" id="grid">
+        <!-- JS will build this -->
+    </div>
+
+    <script>
+        // 1. DATA: Verified MP3 links that work on Mac Safari/Chrome
+        const animals = [
+            { name: "Dog", emoji: "🐶", sound: "https://www.google.com/logos/fnbx/animal_sounds/dog.mp3" },
+            { name: "Cat", emoji: "🐱", sound: "https://www.google.com/logos/fnbx/animal_sounds/cat.mp3" },
+            { name: "Lion", emoji: "🦁", sound: "https://www.google.com/logos/fnbx/animal_sounds/lion.mp3" },
+            { name: "Elephant", emoji: "🐘", sound: "https://www.google.com/logos/fnbx/animal_sounds/elephant.mp3" },
+            { name: "Cow", emoji: "🐮", sound: "https://www.google.com/logos/fnbx/animal_sounds/cow.mp3" },
+            { name: "Sheep", emoji: "🐑", sound: "https://www.google.com/logos/fnbx/animal_sounds/sheep.mp3" },
+            { name: "Duck", emoji: "🦆", sound: "https://www.google.com/logos/fnbx/animal_sounds/duck.mp3" },
+            { name: "Pig", emoji: "🐷", sound: "https://www.google.com/logos/fnbx/animal_sounds/pig.mp3" },
+            { name: "Tiger", emoji: "🐯", sound: "https://www.google.com/logos/fnbx/animal_sounds/tiger.mp3" },
+            { name: "Rooster", emoji: "🐓", sound: "https://www.google.com/logos/fnbx/animal_sounds/rooster.mp3" },
+            { name: "Horse", emoji: "🐴", sound: "https://www.google.com/logos/fnbx/animal_sounds/horse.mp3" },
+            { name: "Owl", emoji: "🦉", sound: "https://www.google.com/logos/fnbx/animal_sounds/owl.mp3" }
+        ];
+
+        let synth = window.speechSynthesis;
+        let isBusy = false;
+
+        function initGame() {
+            document.getElementById('overlay').style.display = 'none';
+            renderCards();
+            // Trigger voice engine to warm it up
+            speak("Welcome", 0);
+        }
+
+        function renderCards() {
+            const grid = document.getElementById('grid');
+            animals.forEach(animal => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div class="emoji">${animal.emoji}</div>
+                    <div class="name">${animal.name}</div>
+                    <div class="notes">🎵</div>
+                `;
+                card.onclick = () => interact(animal, card);
+                grid.appendChild(card);
+            });
+        }
+
+        function interact(animal, card) {
+            if (isBusy) return; // Prevent double clicking
+            isBusy = true;
+
+            // 1. ADD CUTE ANIMATION
+            // Remove class first to reset animation if clicked again later
+            card.classList.remove('active');
+            void card.offsetWidth; // Force Reflow
+            card.classList.add('active');
+
+            // 2. PLAY REAL SOUND
+            const audio = new Audio(animal.sound);
+            
+            // Handle Sound Loading
+            audio.play().then(() => {
+                // Sound Started
+                audio.onended = () => {
+                    // 3. PLAY SWEET VOICE (after sound finishes)
+                    // Wait a tiny bit (200ms) for natural pause
+                    setTimeout(() => {
+                        speak(animal.name, () => {
+                            // Reset
+                            card.classList.remove('active');
+                            isBusy = false;
+                        });
+                    }, 200);
+                };
+            }).catch(e => {
+                // Fallback if sound fails (e.g. offline)
+                console.log("Sound failed", e);
+                speak(animal.name, () => {
+                    card.classList.remove('active');
+                    isBusy = false;
+                });
+            });
+        }
+
+        // SWEET VOICE ENGINE
+        function speak(text, callback, volume=1) {
+            const utterance = new SpeechSynthesisUtterance(text);
+            
+            // Sweet Settings
+            utterance.pitch = 1.3; // Higher = Cute
+            utterance.rate = 0.9;  // Slower = Clear
+            utterance.volume = volume;
+
+            // Find Mac Voice "Samantha"
+            const voices = synth.getVoices();
+            const preferred = voices.find(v => v.name === "Samantha" || v.name.includes("Google US"));
+            if(preferred) utterance.voice = preferred;
+
+            utterance.onend = () => {
+                if(callback) callback();
+            };
+
+            synth.speak(utterance);
+        }
+
+        // Voice Loader
+        if (speechSynthesis.onvoiceschanged !== undefined) {
+            speechSynthesis.onvoiceschanged = () => synth.getVoices();
+        }
+
+    </script>
+</body>
+</html>
